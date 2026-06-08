@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 소통 보조 AI 에이전트 시뮬레이터</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-background-glow"></div>
+    
+    <header class="dashboard-header">
+        <div class="logo-area">
+            <span class="logo-badge">AI Agent System</span>
+            <h1>실시간 소통 보조 시스템 시뮬레이터</h1>
+            <p>고객 성향 맞춤형 예약·매칭 및 실시간 푸시벨 소통 솔루션</p>
+        </div>
+        <div class="agent-status-bar">
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span>AI Matching System: <strong>Active</strong></span>
+            </div>
+            <button id="reset-sim-btn" class="btn btn-secondary">시뮬레이션 초기화</button>
+        </div>
+    </header>
+
+    <main class="simulator-layout">
+        <!-- CUSTOMER MOBILE DEVICE (LEFT) -->
+        <section class="device-column">
+            <div class="device-label">
+                <span class="icon">📱</span> 고객용 단말기 (Customer Mobile)
+            </div>
+            <div class="smartphone-frame">
+                <div class="speaker"></div>
+                <div class="screen-content" id="customer-screen-container">
+                    
+                    <!-- SCREEN 1: LOGIN -->
+                    <div class="screen active" id="c-screen-login">
+                        <div class="screen-header justify-center">
+                            <h2>로그인</h2>
+                        </div>
+                        <div class="screen-body login-body">
+                            <div class="welcome-section">
+                                <div class="app-logo">🔔</div>
+                                <h3>소통 벨 서비스</h3>
+                                <p>말하지 않아도 통하는 맞춤형 서비스</p>
+                            </div>
+                            <div class="login-buttons">
+                                <button class="btn btn-login btn-kakao" onclick="transitionCustomerScreen('c-screen-nickname')">
+                                    <span class="social-icon">💬</span> 카카오로 시작
+                                </button>
+                                <button class="btn btn-login btn-naver" onclick="transitionCustomerScreen('c-screen-nickname')">
+                                    <span class="social-icon">N</span> 네이버로 시작
+                                </button>
+                                <button class="btn btn-login btn-apple" onclick="transitionCustomerScreen('c-screen-nickname')">
+                                    <span class="social-icon"></span> Apple로 시작
+                                </button>
+                            </div>
+                        </div>
+                        <div class="screen-footer"></div>
+                    </div>
+
+                    <!-- SCREEN 2: NICKNAME SETTING -->
+                    <div class="screen" id="c-screen-nickname">
+                        <div class="screen-body">
+                            <div class="instruction-box">
+                                <p class="instruction-text">서비스에서 사용할<br><strong>닉네임</strong>을 정해주세요</p>
+                            </div>
+                            <div class="form-group nickname-group">
+                                <div class="input-with-button">
+                                    <input type="text" id="input-nickname" placeholder="닉네임 입력 (2~8자)" maxlength="8">
+                                    <button class="btn btn-inline" id="btn-check-nickname">중복 확인</button>
+                                </div>
+                                <span class="validation-msg" id="nickname-validation-msg"></span>
+                            </div>
+                            <div class="action-buttons mt-auto">
+                                <button class="btn btn-secondary" onclick="transitionCustomerScreen('c-screen-login')">돌아가기</button>
+                                <button class="btn btn-primary" id="btn-nickname-next" disabled>완료</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SCREEN 2.5: ROLE SELECTION -->
+                    <div class="screen" id="c-screen-role-select">
+                        <div class="screen-body">
+                            <div class="instruction-box">
+                                <p class="instruction-text">원하시는 <strong>역할</strong>을<br>선택해 주세요</p>
+                            </div>
+                            <div class="role-select-container">
+                                <button class="btn btn-role-card" id="btn-role-customer">
+                                    <span class="role-icon">🙋</span>
+                                    <div class="role-info">
+                                        <span class="role-name">서비스 이용 고객</span>
+                                        <span class="role-desc">프로필을 설정하고 예약/매칭 서비스를 신청해 소통벨을 보냅니다.</span>
+                                    </div>
+                                </button>
+                                <button class="btn btn-role-card" id="btn-role-provider">
+                                    <span class="role-icon">💼</span>
+                                    <div class="role-info">
+                                        <span class="role-name">서비스 제공자</span>
+                                        <span class="role-desc">대기 고객의 성향 분석 가이드를 보고 실시간 알람 조치를 진행합니다.</span>
+                                    </div>
+                                </button>
+                            </div>
+                            <div class="action-buttons mt-auto">
+                                <button class="btn btn-secondary btn-block" onclick="transitionCustomerScreen('c-screen-nickname')">돌아가기</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SCREEN 3: PROFILE & PREFERENCE SETTING -->
+                    <div class="screen" id="c-screen-profile">
+                        <div class="screen-header">
+                            <button class="btn-icon-back" onclick="transitionCustomerScreen('c-screen-role-select')">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            </button>
+                            <h2>프로필 설정</h2>
+                            <div style="width: 24px;"></div>
+                        </div>
+                        <div class="screen-body overflow-y">
+                            <div class="profile-avatar-section">
+                                <div class="avatar-circle">
+                                    <span id="avatar-char">✨</span>
+                                </div>
+                                <h4 id="display-nickname">닉네임</h4>
+                            </div>
+
+                            <div class="preference-section">
+                                <h3 class="section-title">기본 성향 설정</h3>
+                                <div class="form-group">
+                                    <label for="select-mbti">MBTI</label>
+                                    <select id="select-mbti" class="form-select">
+                                        <option value="" disabled selected>MBTI를 선택해주세요</option>
+                                        <option value="ISTJ">ISTJ - 신중하고 책임감 강한 현실주의자</option>
+                                        <option value="ISFJ">ISFJ - 차분하고 따뜻한 헌신가</option>
+                                        <option value="INFJ">INFJ - 통찰력 있고 조용한 이상주의자</option>
+                                        <option value="INTJ">INTJ - 전략적이고 독립적인 계획가</option>
+                                        <option value="ISTP">ISTP - 만능 재주꾼, 합리적 분석가</option>
+                                        <option value="ISFP">ISFP - 온화하고 예술적인 감성가</option>
+                                        <option value="INFP">INFP - 상냥하고 열정적인 이상주의자</option>
+                                        <option value="INTP">INTP - 비판적이고 논리적인 사색가</option>
+                                        <option value="ESTP">ESTP - 모험을 즐기는 실천가</option>
+                                        <option value="ESFP">ESFP - 에너제틱하고 사교적인 낙천가</option>
+                                        <option value="ENFP">ENFP - 활발하고 창의적인 자유로운 영혼</option>
+                                        <option value="ENTP">ENTP - 재치 있고 도전적인 탐구가</option>
+                                        <option value="ESTJ">ESTJ - 체계적이고 확실한 관리자</option>
+                                        <option value="ESFJ">ESFJ - 친절하고 사교적인 협력가</option>
+                                        <option value="ENFJ">ENFJ - 타인을 이끄는 열정적인 지도자</option>
+                                        <option value="ENTJ">ENTJ - 결단력 있고 진취적인 리더</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-preference">추가 설명 (최대 200자)</label>
+                                    <textarea id="input-preference" rows="4" placeholder="예: '조용히 목적지까지 가고 싶어요', '불편한 점이 있으면 실시간 푸시벨로 알려드릴게요. 편안하게 서비스 진행해 주세요.'" maxlength="200"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="preference-section mt-4">
+                                <h3 class="section-title">금지질문 설정</h3>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="chk-marriage" checked>
+                                        <span class="checkmark"></span>
+                                        결혼/연애 (사생활 관련 질문 차단)
+                                    </label>
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="chk-job" checked>
+                                        <span class="checkmark"></span>
+                                        직장/연봉 (직업 및 경제 활동 질문 차단)
+                                    </label>
+                                </div>
+                                <div class="toggle-group mt-3">
+                                    <div class="toggle-label-area">
+                                        <span class="toggle-title">외모 칭찬 허용</span>
+                                        <span class="toggle-desc">과도한 외모 언급이나 평가를 차단합니다.</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="toggle-appearance">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons mt-4 mb-2">
+                                <button class="btn btn-primary btn-block" id="btn-profile-complete">설정 완료</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SCREEN 4: CUSTOMER SERVICE CONSOLE (MAIN) -->
+                    <div class="screen" id="c-screen-console">
+                        <div class="screen-header">
+                            <div class="user-status-avatar">
+                                <span class="avatar-mini">✨</span>
+                                <span id="console-username">사용자</span>님
+                            </div>
+                            <div class="service-logo-mini">🔔 소통벨</div>
+                            <button class="btn-profile-edit-trigger" onclick="transitionCustomerScreen('c-screen-profile')">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </button>
+                        </div>
+                        <div class="screen-body overflow-y py-2">
+                            <!-- Service selector -->
+                            <div class="service-selector-row">
+                                <button class="service-tab active" data-service="salon">
+                                    <span class="tab-icon">💇</span>
+                                    <span class="tab-text">미용실</span>
+                                </button>
+                                <button class="service-tab" data-service="taxi">
+                                    <span class="tab-icon">🚕</span>
+                                    <span class="tab-text">택시</span>
+                                </button>
+                                <button class="service-tab" data-service="massage">
+                                    <span class="tab-icon">💆</span>
+                                    <span class="tab-text">마사지</span>
+                                </button>
+                            </div>
+
+                            <!-- Taxi location inputs (visible only when taxi is selected) -->
+                            <div class="taxi-location-container hidden" id="taxi-location-fields">
+                                <div class="location-input-group">
+                                    <div class="location-field">
+                                        <span class="loc-icon loc-pickup">🟢</span>
+                                        <input type="text" id="input-taxi-pickup" placeholder="출발지 입력 (예: 서울역)" value="서울역">
+                                    </div>
+                                    <div class="location-connector-line"></div>
+                                    <div class="location-field">
+                                        <span class="loc-icon loc-dropoff">🔴</span>
+                                        <input type="text" id="input-taxi-dropoff" placeholder="목적지 입력 (예: 홍대입구역)" value="홍대입구역">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reservation time selection (visible only for salon/massage) -->
+                            <div class="reservation-time-container" id="reservation-time-fields">
+                                <div class="time-select-group">
+                                    <span class="time-icon">⏰</span>
+                                    <select id="select-reservation-time" class="form-select">
+                                        <option value="" disabled selected>예약 시간을 선택해 주세요</option>
+                                        <option value="10:00">오전 10:00</option>
+                                        <option value="12:00">오후 12:00</option>
+                                        <option value="14:00">오후 02:00</option>
+                                        <option value="16:00">오후 04:00</option>
+                                        <option value="18:00">오후 06:00</option>
+                                        <option value="20:00">오후 08:00</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Talk mode toggler -->
+                            <div class="talk-mode-section">
+                                <span class="mode-label">소통 모드 설정</span>
+                                <div class="talk-mode-switch">
+                                    <button class="mode-btn active" id="mode-btn-silent" data-mode="silent">침묵 모드</button>
+                                    <button class="mode-btn" id="mode-btn-talk" data-mode="talk">스몰토크 모드</button>
+                                </div>
+                            </div>
+
+                            <!-- Booking action -->
+                            <div class="booking-status-card" id="booking-trigger-section">
+                                <p>서비스 매칭을 신청해 주세요.</p>
+                                <button class="btn btn-accent btn-block" id="btn-request-service">서비스 매칭 신청</button>
+                            </div>
+
+                            <div class="booking-status-card active-service-info hidden" id="active-service-section">
+                                <div class="booking-details">
+                                    <span class="active-badge">매칭 완료</span>
+                                    <p id="active-service-desc">미용 서비스를 이용 중입니다.</p>
+                                </div>
+                                <button class="btn btn-small btn-secondary" id="btn-cancel-service">이용 종료</button>
+                            </div>
+
+                            <!-- Real-time TTS Panel -->
+                            <div class="tts-section-container">
+                                <div class="section-header-row">
+                                    <span class="section-title">말 대신 하기 <span class="accent-text">TTS 음성 비서</span></span>
+                                    <span class="section-desc">음성으로 전달하고 싶은 문구를 선택하거나 입력하세요</span>
+                                </div>
+                                <div class="tts-quick-phrases" id="tts-quick-phrases-container">
+
+                                </div>
+                                <div class="tts-custom-input-group">
+                                    <input type="text" id="input-tts-text" placeholder="직접 입력하여 전달하기" maxlength="100" disabled>
+                                    <button class="btn btn-accent btn-small" id="btn-tts-speak" disabled>🗣️ 말하기</button>
+                                </div>
+                            </div>
+
+                            <!-- Bell Response feedback banner -->
+                            <div class="feedback-banner hidden" id="c-feedback-banner">
+                                <span class="feedback-icon">⏳</span>
+                                <span class="feedback-text">요청을 전달하고 있습니다...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="home-button" id="btn-device-home"></div>
+            </div>
+        </section>
+
+        <!-- PROVIDER TABLET DEVICE (RIGHT) -->
+        <section class="device-column">
+            <div class="device-label">
+                <span class="icon">📟</span> 제공자용 단말기 (Provider Tablet)
+                <div class="provider-type-indicator">
+                    <span id="provider-role-badge">💇 미용사 모드</span>
+                </div>
+            </div>
+            <div class="tablet-frame">
+                <div class="tablet-camera"></div>
+                <div class="screen-content" id="provider-screen-container">
+                    
+                    <!-- PROVIDER SPLIT LAYOUT -->
+                    <div class="provider-layout">
+                        <!-- LEFT SIDEBAR: RESERVATION LIST (화면 5) -->
+                        <div class="provider-sidebar">
+                            <div class="sidebar-header">
+                                <h3>예약자 리스트</h3>
+                            </div>
+                            <div class="reservation-list" id="p-reservation-list">
+                                <!-- Default empty state -->
+                                <div class="empty-list-msg">
+                                    <p>현재 대기 중인 예약 고객이 없습니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT MAIN AREA: DETAIL & ALERTS (화면 6, 8, 9) -->
+                        <div class="provider-main-content">
+                            <!-- DEFAULT WELCOME / NO SELECTION -->
+                            <div class="no-selection-state active" id="p-empty-detail">
+                                <div class="welcome-box">
+                                    <span class="icon">💼</span>
+                                    <h3>소통 보조 매니저 시스템</h3>
+                                    <p>좌측 예약자 리스트에서 고객을 선택하여 성향 정보 및 실시간 요구사항을 확인하세요.</p>
+                                </div>
+                            </div>
+
+                            <!-- DETAIL VIEW (화면 6) -->
+                            <div class="detail-view hidden" id="p-detail-view">
+                                <div class="detail-header">
+                                    <div class="customer-title-row">
+                                        <div class="avatar-mini">✨</div>
+                                        <div>
+                                            <h2 id="p-customer-name">김고객님</h2>
+                                            <span class="service-type-tag" id="p-service-type">미용실 서비스</span>
+                                        </div>
+                                    </div>
+                                    <div class="status-pill matched" id="p-match-status">이용 중</div>
+                                </div>
+
+                                <div class="detail-body">
+                                    <!-- Service Action Banner (Start Service) -->
+                                    <div class="service-action-banner" id="p-service-action-banner">
+                                        <div class="action-info-text">
+                                            <span class="action-title">💡 서비스를 시작해 주세요</span>
+                                            <span class="action-desc">서비스를 시작하면 고객이 실시간 푸시벨과 TTS를 통해 의사소통을 할 수 있습니다.</span>
+                                        </div>
+                                        <button class="btn btn-accent btn-large" id="btn-p-start-service">▶️ 서비스 시작</button>
+                                    </div>
+
+                                    <div class="detail-grid">
+                                        <!-- Left Column: Profile and Route Info -->
+                                        <div class="detail-left-column">
+                                            <!-- Profile Info Box -->
+                                            <div class="info-card">
+                                                <h4>기본 성향 설정</h4>
+                                                <div class="info-row" id="p-reservation-time-row">
+                                                    <span class="label">예약 시간:</span>
+                                                    <span class="value" id="p-customer-time">-</span>
+                                                </div>
+                                                <div class="info-row">
+                                                    <span class="label">MBTI:</span>
+                                                    <span class="value" id="p-customer-mbti">-</span>
+                                                </div>
+                                                <div class="info-row vertical">
+                                                    <span class="label">추가 설명:</span>
+                                                    <span class="value block" id="p-customer-preference">-</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Taxi Route Info Box -->
+                                            <div class="info-card hidden" id="p-taxi-route-card">
+                                                <h4>운행 정보 (택시)</h4>
+                                                <div class="info-row">
+                                                    <span class="label">출발지:</span>
+                                                    <span class="value" id="p-taxi-pickup">-</span>
+                                                </div>
+                                                <div class="info-row">
+                                                    <span class="label">목적지:</span>
+                                                    <span class="value" id="p-taxi-dropoff">-</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- AI Agent Rule Engine Guard Tips -->
+                                        <div class="info-card agent-recommendation-card">
+                                            <div class="agent-title-row">
+                                                <span class="agent-avatar">🤖</span>
+                                                <h4>AI 에이전트 소통 가이드</h4>
+                                            </div>
+                                            <div class="agent-tip-content" id="p-agent-guide-tips">
+                                                <!-- Dynamic list from app.js -->
+                                                <p>고객 성향을 분석하고 있습니다...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Customer Live Push Bell Requests Panel (화면 8) -->
+                                    <div class="live-requests-panel">
+                                        <div class="panel-header">
+                                            <h3>🗣️ 실시간 TTS 요청 사항</h3>
+                                            <span class="live-badge">실시간</span>
+                                        </div>
+                                        <div class="requests-list" id="p-active-bell-requests">
+                                            <div class="no-requests-msg">
+                                                <p>고객의 실시간 TTS 요청 내역이 없습니다.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REAL-TIME ALERT MODAL ON TABLET (화면 9) -->
+                    <div class="provider-alert-overlay hidden" id="p-alert-overlay">
+                        <div class="provider-alert-popup">
+                            <div class="alert-header">
+                                <span class="alert-icon-ring">🗣️</span>
+                                <h2>고객님의 실시간 TTS 요청 알람</h2>
+                            </div>
+                            <div class="alert-body">
+                                <div class="alert-client-info">
+                                    <span class="client-name" id="p-alert-nickname">김고객</span>님이 실시간 요청을 보냈습니다.
+                                </div>
+                                <div class="alert-message-box" id="p-alert-message">
+                                    "조용히 해주세요"
+                                </div>
+                            </div>
+                            <div class="alert-footer">
+                                <button class="btn btn-accent btn-large btn-block" id="btn-p-alert-resolve">
+                                    확인 및 조치 완료
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="simulator-footer">
+        <p>© 2026 AI Agent 서비스 예약·매칭 및 실시간 소통 보조 시스템. 인공지능 입문 과제 구현.</p>
+    </footer>
+
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
